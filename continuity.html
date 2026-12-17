@@ -1,0 +1,185 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' file:; style-src 'unsafe-inline'; script-src 'unsafe-inline' 'self' file:"><title>ShotLock · Continuity desk</title>
+<style>
+*{box-sizing:border-box}body{--pink:#ff71bd;--aqua:#8ce8d1;--line:#38343c;margin:auto;background:#0c0b0f;color:#f5f3f6;font:14px Arial,sans-serif;max-width:1610px;padding:0 3vw 34px}header,nav,.row,footer{display:flex;align-items:center;gap:8px;flex-wrap:wrap}header{border-bottom:1px solid var(--line);min-height:65px}header strong{font-size:20px;letter-spacing:-1px}em{color:var(--pink);font-style:normal}.right{margin-left:auto}small,.mono{font:12px monospace;letter-spacing:.2px;color:#c7bfcc}h1{font-size:clamp(28px,3vw,45px);letter-spacing:-1.5px;margin:22px 0 14px}button,select,a{font:600 13px Arial;color:inherit;cursor:pointer;border:1px solid var(--line);border-radius:7px;background:#211f27;padding:10px;text-decoration:none;max-width:100%}button:hover,select:hover{border-color:var(--pink)}button.active,#play{background:var(--pink);color:#120d13}button:disabled{opacity:.4;cursor:auto}nav{padding:6px 0 14px}main{display:grid;grid-template-columns:minmax(0,1fr) 290px;gap:20px}aside{padding:15px;background:#151419;border:1px solid var(--line);border-radius:10px;align-self:start}h2{font-size:21px;margin:10px 0;letter-spacing:-.5px}p{font-size:14px;line-height:1.5;color:#c6c2cd;margin:8px 0 14px}#list{max-height:450px;overflow:auto}#list button{display:block;width:100%;text-align:left;margin:4px 0;padding:13px}#list span{display:block;font:11px monospace;margin-bottom:6px;opacity:.85}#deck{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(25%,1fr))}.shot{background:#141318;border-radius:8px;border:1px solid var(--line);padding:7px;min-width:0;cursor:pointer}.shot.chosen{border-color:var(--pink)}.shot img{display:block;width:100%}.box{position:relative}.rect{position:absolute;border:2px solid #ffda4b;box-shadow:0 0 0 1px #19181780;pointer-events:none}.shot small{display:block;margin:6px 0;line-height:1.35}#focus{position:relative;max-width:860px;margin:12px auto 6px;background:#111}#focus img{display:block;width:100%;max-height:46vh;object-fit:contain}#caption{position:absolute;bottom:8px;left:8px;background:#100e13db;color:white;padding:5px 8px;border-radius:4px;font:12px monospace}#clip{max-width:100%;width:100%;margin:10px 0}input[type=range]{width:100%;margin:0;accent-color:var(--pink);cursor:ew-resize}canvas{display:block;width:100%;height:42px;cursor:crosshair;margin:9px 0 0}hr{border:0;border-bottom:1px solid var(--line);margin:14px 0}.aqua{color:var(--aqua)}#legend{margin-top:9px;font:12px monospace;color:#c3bfca}textarea{background:#0c0b10;color:white;border:1px solid var(--line);padding:9px;width:100%;margin:8px 0;font:14px Arial}footer{margin-top:20px;border-top:1px solid var(--line);padding-top:12px}#status{font-size:12px}#tag{color:var(--aqua)}#counters{white-space:pre-line;font:12px/1.65 monospace;color:#e0d9e6}#category{color:var(--pink)}
+@media(max-width:960px){main{grid-template-columns:1fr}#list{max-height:220px}header small{display:none}#deck{grid-template-columns:1fr 1fr}.shot small{font-size:10px}header button{padding:7px}#focus img{max-height:42vh}}
+</style>
+<header><strong>◩ &nbsp;SHOT<em>LOCK</em></strong><small> / &nbsp; CONTINUITY</small><small class="aqua right">● LOCAL · PRIVATE</small><button id="export">Export review ↓</button></header>
+<h1>Continuity desk<em>.</em></h1>
+<div style="border-left:3px solid #8ce8d1;background:#1b1b21;padding:14px;margin:12px 0">
+<div class="row"><strong class="aqua">PERPLEXITY LOCAL</strong> <span id="agentstate">Loading case…</span><button class="right" id="handoff" draggable="true" style="cursor:grab;background:#8ce8d1;color:#112522;font-weight:bold">⠿ Drag to Perplexity ↗</button></div>
+<div id="guide"><p>Open a Local task beside this desk. Drag the mint button into the message box and send. Results appear here automatically.</p>
+<small id="scope"></small>
+<details id="instructions"><summary style="cursor:pointer">View task instructions</summary><code id="brief" style="overflow-wrap:anywhere"></code></details></div>
+<div id="conflicts"></div><div id="jump" class="row" style="margin-top:10px"></div>
+<details id="report" hidden><summary style="cursor:pointer;padding:8px 0">Read production recommendation</summary><p id="reason" style="white-space:pre-wrap"></p></details>
+<details id="findings"><summary style="cursor:pointer;padding-top:10px">Investigation log</summary><div id="events"></div></details></div>
+<nav id="filters"></nav>
+<main><section><small id="category"></small><h2 id="title"></h2><p id="body"></p><div id="deck"></div>
+<div id="focus"><img id="frame" alt="Current frame"><div id="caption"></div></div>
+<div class="row"><button id="play">▶ Play</button><button id="prev">←</button><button id="next">→</button><select id="speed" aria-label="Preview speed"><option value=".25">0.25×</option><option value=".5">0.5×</option><option value="1">1×</option></select><button id="hold">Next pause</button><button id="pin">Pin frame</button><small class="right" id="time"></small></div>
+<canvas id="timeline" width="1600" height="62"></canvas><input type="range" min="0" value="0" id="scrub" aria-label="Frame">
+<div id="legend"><em>▏Low change</em> &nbsp; <span class="aqua">▏Cut candidate</span> &nbsp; ▏Exact repeat &nbsp; · &nbsp; Click a reference to review its neighbors.</div>
+<p id="track"></p></section>
+<aside><small id="tag">EVIDENCE QUEUE</small><div id="list"></div><hr>
+<small>SOURCE BROWSER</small><select id="clip" aria-label="Source"></select>
+<div id="counters"></div><hr>
+<small>PRODUCTION DECISION</small><p id="status"></p>
+<select id="label" aria-label="Verdict"><option>Pending</option><option>Continuity concern</option><option>Intentional</option><option>False positive</option><option>Insufficient view</option></select>
+<textarea rows="3" id="note" aria-label="Notes" placeholder="Add context or a pickup note…"></textarea>
+<button id="custom">Compare pins (0)</button><button id="clear">Clear pins</button>
+<p>Pin two or three frames across any shots. Export before closing this tab. Decisions stay local.</p>
+</aside></main>
+<footer><small>FRAME 0 = FIRST DECODED IMAGE · ELAPSED TIME · NO AUTO CLEARANCE</small><a class="right" href="review.json" download>Review data</a><a href="trace.json" download>Trace</a></footer>
+<p>Visual cards are curated observations. Automated measurements cover timing and selected image patches. A lost patch can reflect movement, occlusion or angle. A pause can be an intentional edit. Preview playback uses scaled JPEGs without audio. Check the original before any production decision.</p>
+<script>
+const d=__DATA__,$=id=>document.getElementById(id),clips=d.clips,notes=d.notes,labels={},pins=[];
+const src=(id,f)=>id+'/'+String(f).padStart(5,'0')+'.jpg',tc=(c,k)=>(c.pts[k]-c.pts0).toFixed(3)+'s';
+let current=0,k=0,id='',interval=null,cat='All';
+function button(t,fn){const b=document.createElement('button');b.textContent=t;b.onclick=fn;return b}
+function stop(){clearInterval(interval);interval=null;$('play').textContent='▶ Play'}
+function show(f){
+ const c=clips[id];k=Math.max(0,Math.min(f,c.pts.length-1));$('scrub').value=k;$('frame').src=src(id,k);
+ $('time').textContent=tc(c,k)+'  ·  '+k+' / '+(c.pts.length-1);
+ $('caption').textContent=id+'   F'+k+(c.exact.includes(k)?' · exact repeat':c.near?.includes(k)?' · low change':c.cuts.includes(k)?' · cut candidate':'');
+ const n=notes[current],z=n?.track;
+ $('track').textContent='';
+ if(z&&z[0]===id&&k>=z[2]&&k<=z[3]){
+ const score=n.scores[k-z[2]];$('track').textContent='Patch comparison to F'+z[1]+' · '+(score?(score.visible?'Matched':'Uncertain')+' · correlation '+score.corr:'Insufficient texture')+' · Appearance only.'}
+ const ctx=$('timeline').getContext('2d'),sx=x=>Math.round(x*1596/Math.max(1,c.pts.length-1));
+ ctx.fillStyle='#221f29';ctx.fillRect(0,0,1600,62);
+ for(const [indices,color,y] of [[c.cuts,'#8ce8d1',0],[c.near||[],'#ff71bd',21],[c.exact,'#ddd',42]]){
+ ctx.fillStyle=color;for(const j of indices)ctx.fillRect(sx(j),y,4,20)}
+ ctx.fillStyle='#fff';ctx.fillRect(sx(k),0,4,62)
+}
+function openFrame(code,f){
+ stop();id=code;const c=clips[id];$('clip').value=id;$('scrub').max=c.pts.length-1;
+ $('counters').textContent=c.pts.length+' frames · '+c.meta.avg_frame_rate+' fps\n'+(c.near?c.near.length+' low-change candidates':'Native cadence pass not run')+'\n'+c.exact.length+' exact repeats · '+c.blackExact.length+' dark\n'+c.copies+' file(s) with this hash';
+ $('hold').disabled=!c.near?.length;
+ show(f)
+}
+function menu(){
+ $('filters').replaceChildren();for(const t of ['All',...new Set(notes.map(v=>v.category))]){
+ const b=button(t,()=>{cat=t;select(notes.findIndex(v=>t==='All'||v.category===t))});b.classList.toggle('active',t===cat);$('filters').append(b)}
+ $('list').replaceChildren();notes.forEach((v,j)=>{if(cat!=='All'&&v.category!==cat)return;
+ const b=button(v.title,()=>select(j)),s=document.createElement('span');s.textContent=(j+1).toString().padStart(2,'0')+' / '+v.category.toUpperCase();b.prepend(s);b.classList.toggle('active',j===current);$('list').append(b)})
+}
+function select(j){
+ current=j;const n=notes[j];menu();$('title').textContent=n.title;$('body').textContent=n.body;$('category').textContent=n.category.toUpperCase()+'   /   HUMAN REVIEW';
+ $('label').value=labels[j]?.verdict||'Pending';$('note').value=labels[j]?.note||'';$('deck').replaceChildren();
+ n.points.forEach(([code,f,rect],idx)=>{
+ const b=button('',()=>{openFrame(code,f);for(const node of $('deck').children)node.classList.toggle('chosen',node===b)});
+ b.className='shot'+(idx===0?' chosen':'');
+ const box=document.createElement('div'),im=new Image(),cap=document.createElement('small');
+ box.className='box';cap.textContent=code+' / F'+f+' · '+tc(clips[code],f);box.append(im);b.append(box,cap);$('deck').append(b);
+ im.onload=()=>{if(rect){const mark=document.createElement('div');mark.className='rect';const [x,y,w,h]=rect;mark.style.cssText='left:'+100*x/im.naturalWidth+'%;top:'+100*y/im.naturalHeight+'%;width:'+100*w/im.naturalWidth+'%;height:'+100*h/im.naturalHeight+'%';box.append(mark)}};
+ im.src=src(code,f)
+ });openFrame(...n.points[0]);statusLine()
+}
+function statusLine(){$('status').textContent=Object.values(labels).filter(x=>x.verdict!=='Pending').length+' / '+notes.length+' reviewed · current card'}
+$('label').onchange=$('note').oninput=()=>{labels[current]={verdict:$('label').value,note:$('note').value};statusLine()};
+for(const c of Object.values(clips))$('clip').add(new Option(c.id+' · '+c.name,c.id));
+$('clip').onchange=e=>{openFrame(e.target.value,0);for(const node of $('deck').children)node.classList.remove('chosen')};
+$('prev').onclick=()=>{stop();show(k-1)};$('next').onclick=()=>{stop();show(k+1)};
+$('scrub').oninput=e=>{stop();show(+e.target.value)};
+$('timeline').onclick=e=>{stop();show(Math.round(e.offsetX/$('timeline').clientWidth*(clips[id].pts.length-1)))};
+$('hold').onclick=()=>{stop();const a=clips[id].near;show(a.find(f=>f>k)??a[0])};
+$('speed').onchange=stop;
+$('play').onclick=()=>{if(interval)return stop();const c=clips[id];if(k===c.pts.length-1)show(0);$('play').textContent='Pause';interval=setInterval(()=>{if(k===c.pts.length-1)return stop();show(k+1)},1000*(c.pts[1]-c.pts[0]||1/24)/Number($('speed').value))};
+document.onkeydown=e=>{if(e.target.matches('textarea,input,select'))return;if(e.key==='ArrowRight')$('next').click();if(e.key==='ArrowLeft')$('prev').click()};
+function pinStatus(){$('custom').textContent='Compare pins ('+pins.length+')';$('custom').disabled=pins.length<2;$('pin').disabled=pins.length>=3}
+$('pin').onclick=()=>{if(!pins.some(([a,b])=>a===id&&b===k))pins.push([id,k]);pinStatus()};
+$('clear').onclick=()=>{pins.length=0;pinStatus()};
+$('custom').onclick=()=>{notes.push({category:'Pinned',title:'Custom comparison '+(notes.length+1),body:'Operator-selected anchors. Verify visibility and edit order.',points:pins.splice(0)});cat='Pinned';select(notes.length-1);pinStatus()};
+$('export').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({run:d.id,clearance:false,notes,labels},null,2)],{type:'application/json'}));a.download=d.id+'-labels.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1200)};
+if(!notes.length)for(const c of Object.values(clips))notes.push({category:'Source',title:c.id,body:c.name,points:[0,Math.floor(c.pts.length/2),c.pts.length-1].map(j=>[c.id,j])});
+pinStatus();select(0);
+function task(){
+ const chosen=pins.length?pins:notes[current]?.category==='Pinned'?notes[current].points:[];
+ const anchors=chosen.map(([c,i])=>c+':'+i);
+ $('scope').textContent=anchors.length?'Review anchors · '+anchors.join(' → '):'Full case · '+Object.keys(clips).length+' sources';
+ const extra=anchors.length?' Review these anchors in order: '+anchors.join(', ')+'. Choose any additional context frames needed.':'';
+ const prompt='In Portable Computer Local, work offline in '+decodeURIComponent(new URL('../../',location.href).pathname)+'. Run ./go '+d.id+' and follow the brief.'+extra;
+ $('brief').textContent=prompt;return prompt;
+}
+task();
+$('handoff').ondragstart=e=>{e.dataTransfer.effectAllowed='copy';e.dataTransfer.setData('text/plain',task())};
+$('handoff').onclick=()=>{task();$('instructions').open=!$('instructions').open};
+document.addEventListener('click',()=>task());
+function flagDisagreement(events){
+ const panel=$('conflicts');panel.replaceChildren();
+ const live=events.filter(x=>x.mode==='live');
+ const seen=new Map();
+ for(const a of live){
+  if(!['prop','prop-wide'].includes(a.view))continue;
+  for(const m of a.observation.matchAll(/^\s*\**([ABC])(?:\s*\([^)]*\))?\s*:\**\s*(.+)$/gm)){
+   const sample=a.samples['ABC'.indexOf(m[1])];
+   if(!sample)continue;
+   const key=sample.source+' F'+sample.frame;
+   const line=m[2].trim();
+   const state=/\b(obscured|occluded|hidden|blocked)\b/i.test(line)?'hidden':
+     /\b(red cap|capped|cap closure)\b/i.test(line)&&!/\b(no|not|without|unclear|uncertain)\b/i.test(line)?'cap':
+     /\b(open top|no cap|no closure|uncapped)\b/i.test(line)?'open':'';
+   if(!state)continue;
+   if(!seen.has(key))seen.set(key,{sample});
+   seen.get(key)[a.view]={line,state};
+  }
+ }
+ for(const [key,item] of seen){
+  const crop=item.prop,wide=item['prop-wide'];
+  if(!crop||!wide||crop.state===wide.state)continue;
+  const {source,frame,seconds}=item.sample;
+  const card=document.createElement('div');
+  card.style='margin:12px 0;padding:12px;background:#30271f;border-left:3px solid #ffc478';
+  const title=document.createElement('strong');
+  title.style.color='#ffce92';
+  title.textContent='Views disagree · '+key+' · '+seconds+' s';
+  card.append(title);
+  for(const [label,r] of [['Crop',crop],['Full frame',wide]]){
+   const p=document.createElement('p');p.textContent=label+' — '+r.line;card.append(p)
+  }
+  card.append(button('Inspect '+key+' and neighbors ↓',()=>{
+    const title='Check visibility · '+key;
+    let j=notes.findIndex(n=>n.title===title);
+    if(j<0){
+     j=notes.length;
+     notes.push({title,category:'Cross-check',body:'Wording differs across two views of the same image. Verify the original before acting.',
+      points:[frame-1,frame,frame+1].filter(f=>f>=0&&f<clips[source].pts.length).map(f=>[source,f])});
+    }
+    cat='Cross-check';select(j);
+    $('deck').children[frame>0?1:0].click();$('title').scrollIntoView({block:'start'})
+  }));
+  panel.append(card)
+ }
+}
+
+let count=-1;
+window.receive=ev=>{
+ if(count===ev.length)return;
+ count=ev.length;flagDisagreement(ev);
+ const last=ev.at(-1);
+ $('agentstate').textContent=last?count+' events · '+(last.decision||last.view||'Evidence')+' · No clearance':'Waiting for local agent';
+ $('guide').hidden=!!last?.decision;
+ $('handoff').hidden=!!last?.decision;
+ $('handoff').style.display=last?.decision?'none':'';
+ $('report').hidden=!last?.decision;
+ $('reason').textContent=last?.reason||'';
+ $('jump').replaceChildren();
+ for(const a of ev.filter(x=>x.mode==='live')){
+  const link=button((a.view.startsWith('custom')?'Custom':a.view)+'  ·  '+a.samples.map(x=>x.source+' F'+x.frame).join(' / '),()=>{
+    const title='Evidence · '+a.view+' · '+a.sheet.slice(0,6);
+    let j=notes.findIndex(n=>n.title===title);
+    if(j<0){j=notes.length;notes.push({category:'Agent',title,points:a.samples.map(x=>[x.source,x.frame]),body:a.quality+' · '+a.observation})}
+    cat='Agent';select(j);$('title').scrollIntoView({block:'start'})
+  });
+  link.style.whiteSpace='normal';$('jump').append(link)
+ }
+ $('events').replaceChildren();
+ for(const a of [...ev].reverse()){
+ const row=document.createElement('p');row.style='white-space:pre-wrap;overflow-wrap:anywhere';
+ row.textContent=a.decision?a.decision+' · '+a.reason:a.view?[a.view,a.quality||a.mode,(a.samples||[]).map(x=>x.source+' F'+x.frame+' · '+x.seconds+'s').join(' / '),a.observation||a.error].join(' — '):a.task||JSON.stringify(a.swatches||a.timing);
+ $('events').append(row)}
+ if(last?.decision)$('report').open=true;
+};
+function poll(){const s=document.createElement('script');s.src='feed.js?t='+Date.now();s.onload=()=>s.remove();s.onerror=()=>{$('agentstate').textContent='Feed unavailable';s.remove()};document.head.append(s)}
+poll();setInterval(poll,2500)
+</script></html>
